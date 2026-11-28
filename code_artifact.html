@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Страница события — Цифровая афиша ИНТЦ «Сириус»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   ВИЗУАЛЬНАЯ СИСТЕМА: Цифровая афиша ИНТЦ «Сириус» (Кейс 03)
+   Швейцарская плакатная сетка, строгие прямые углы (border-radius: 0),
+   типографика Rubik 300/400/500/600, цветовая матрица направлений и статусов.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --ink: #423D93;
+  --muted: #5E58A0;
+  --soft: #9189BF;
+  --line: #DDD8EB;
+  --tint: #EEEBF5;
+  --paper: #FFFFFF;
+
+  /* Цвета направлений */
+  --tech: #423D93;
+  --sci: #99C8EE;
+  --biz: #C3BDDD;
+  --edu: #DD8D8A;
+
+  /* Цвета статусов */
+  --open: #78A7DA;
+  --soon: #99C8EE;
+  --closed: #C3BDDD;
+  --moved: #A04F7B;
+  --done: #9189BF;
+
+  --pad: clamp(16px, 3.2vw, 56px);
+  --gap: clamp(16px, 2vw, 28px);
+}
+
+* { box-sizing: border-box; min-width: 0; border-radius: 0 !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.55 'Rubik', system-ui, sans-serif;
+  overflow-x: clip;
+  font-variant-numeric: tabular-nums;
+}
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wrap { padding-inline: var(--pad); max-width: 1680px; margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- ДЕМО-ПАНЕЛЬ ПЕРЕКЛЮЧЕНИЯ СОБЫТИЙ ДЛЯ ЗАЩИТЫ КЕЙСА ---------- */
+.demo-bar {
+  background: #231F59;
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255,255,255,.18);
+  font-size: 13px;
+}
+.demo-bar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding-block: 10px;
+}
+.demo-bar__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: var(--open);
+  color: #1A1744;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.demo-bar__label {
+  color: rgba(255,255,255,.8);
+  font-weight: 300;
+  white-space: nowrap;
+}
+.demo-bar__select {
+  flex: 1 1 320px;
+  max-width: 560px;
+  min-height: 36px;
+  padding: 4px 12px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 400;
+  outline: none;
+}
+.demo-bar__select option { background: #231F59; color: #fff; }
+.demo-bar__nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.demo-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.35);
+  color: #fff;
+  font-size: 12px;
+  transition: background .15s;
+}
+.demo-btn:hover { background: rgba(255,255,255,.14); }
+.demo-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+.demo-pill {
+  padding: 4px 9px;
+  border: 1px solid rgba(255,255,255,.22);
+  background: transparent;
+  color: rgba(255,255,255,.78);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all .15s;
+}
+.demo-pill:hover { border-color: #fff; color: #fff; }
+.demo-pill.active { background: #fff; color: #231F59; border-color: #fff; font-weight: 500; }
+.demo-pill i { width: 7px; height: 7px; display: inline-block; }
+
+/* ---------- ШАПКА САЙТА (КАК В INDEX.HTML) ---------- */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px clamp(16px, 2.6vw, 40px);
+  min-height: 84px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.logo { display: inline-flex; align-items: center; text-decoration: none; }
+.nav { display: flex; gap: clamp(14px, 2vw, 28px); font-size: 15px; }
+.nav a { text-decoration: none; color: var(--muted); transition: color .15s; }
+.nav a:hover, .nav a[aria-current] { color: var(--ink); font-weight: 500; }
+.search {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  border-bottom: 2px solid var(--ink);
+}
+.search input { flex: 1; border: 0; background: none; font-size: 15px; outline: none; height: 100%; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--ink);
+  background: none;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s, opacity .15s;
+}
+.btn:hover:not(:disabled) { background: var(--tint); }
+.btn--fill { background: var(--ink); color: #fff; }
+.btn--fill:hover:not(:disabled) { background: #312D75; }
+.btn:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  border-color: var(--soft);
+  background: var(--tint);
+  color: var(--muted);
+}
+
+/* ---------- ХЛЕБНЫЕ КРОШКИ И ВОЗВРАТ В АФИШУ ---------- */
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 20px;
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.crumbs span:last-child { color: var(--ink); font-weight: 500; }
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ink);
+  transition: background .15s;
+}
+.back-link:hover { background: var(--tint); }
+
+/* ---------- ПЛАКАТНЫЙ HERO-БЛОК СОБЫТИЯ ---------- */
+.event-hero {
+  background: var(--bg);
+  color: var(--fg);
+  border: 2px solid var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  --t: 14px;
+  --fr: clamp(16px, 2vw, 28px);
+}
+.event-hero__content {
+  padding: clamp(24px, 3.6vw, 52px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(24px, 3vw, 40px);
+}
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  border: 1.5px solid currentColor;
+}
+.tag--dir {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+.tag--alert {
+  background: var(--moved);
+  color: #FFFFFF;
+  border-color: var(--moved);
+  font-weight: 600;
+}
+.tag--done {
+  background: #2B2760;
+  color: #FFFFFF;
+  border-color: #2B2760;
+}
+.hero-title {
+  margin: 0;
+  font-size: clamp(32px, 4.1vw, 66px);
+  line-height: .96;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.hero-title b { display: block; font-weight: 600; }
+.hero-title span { display: block; font-weight: 300; margin-top: 8px; opacity: .92; }
+
+.hero-lead {
+  margin: 0;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.45;
+  font-weight: 300;
+  max-width: 58ch;
+}
+
+.hero-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding-top: 24px;
+  border-top: 1.5px solid var(--rule);
+}
+.hero-date-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 24px;
+}
+.hero-date {
+  font-size: clamp(34px, 3.8vw, 56px);
+  line-height: .95;
+  letter-spacing: -.04em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hero-time {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.hero-time small { display: block; font-size: 12px; opacity: .78; font-weight: 300; }
+
+.hero-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.14);
+  border: 1.5px solid currentColor;
+  font-size: 13px;
+  font-weight: 500;
+}
+.hero-status-pill i {
+  width: 11px;
+  height: 11px;
+  background: var(--st);
+  border: 1.5px solid var(--fg);
+  flex: none;
+}
+
+/* Визуальная обложка в Hero с .bar-h и .bar-v */
+.event-hero__media {
+  position: relative;
+  padding: var(--fr);
+  border-left: 2px solid var(--ink);
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  min-height: 360px;
+  background: rgba(0,0,0,.04);
+}
+.ph {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1.5px solid var(--fg);
+}
+.ph img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Фирменные полоски-маркеры как в index.html */
+.bar-h {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44%;
+  height: var(--t);
+  background: var(--bar);
+  z-index: 2;
+}
+.bar-v {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: var(--t);
+  height: 62%;
+  background: var(--bar);
+  z-index: 2;
+}
+.ico-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  color: var(--bar);
+}
+.ico-wrap svg {
+  width: min(100%, 340px);
+  height: min(100%, 340px);
+  overflow: visible;
+}
+.ico-wrap .a { fill: var(--acc); stroke: none; }
+.media-caption {
+  position: absolute;
+  left: calc(var(--fr) + 14px);
+  top: calc(var(--fr) + 14px);
+  padding: 5px 10px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--fg);
+  font-size: 11px;
+  font-weight: 500;
+  z-index: 3;
+}
+
+/* ---------- УВЕДОМЛЕНИЕ О ПЕРЕНОСЕ / ОТМЕНЕ ---------- */
+.notice-banner {
+  margin-top: 24px;
+  padding: 18px 24px;
+  border: 2px solid var(--moved);
+  background: #FDF5F9;
+  color: #4A1B35;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.notice-banner strong { font-weight: 600; display: block; font-size: 15px; }
+.notice-banner span { font-size: 14px; font-weight: 300; }
+
+/* ---------- ДВУХКОЛОНОЧНАЯ АРХИТЕКТУРА КОНТЕНТА ---------- */
+.event-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, .85fr);
+  gap: clamp(32px, 4.5vw, 72px);
+  padding-top: clamp(40px, 5vw, 68px);
+  align-items: start;
+}
+
+/* Левая колонка: секции информации */
+.sec {
+  padding-bottom: clamp(36px, 4.5vw, 56px);
+  margin-bottom: clamp(36px, 4.5vw, 56px);
+  border-bottom: 1px solid var(--line);
+}
+.sec:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.sec__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+}
+.sec__title {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 34px);
+  line-height: 1.05;
+  letter-spacing: -.03em;
+  font-weight: 600;
+}
+.sec__title span { font-weight: 300; color: var(--muted); }
+.sec__sub { font-size: 13px; color: var(--muted); font-weight: 400; }
+
+.prose { font-size: 17px; line-height: 1.65; color: #242054; font-weight: 400; }
+.prose p { margin: 0 0 16px; }
+.prose p:last-child { margin-bottom: 0; }
+
+/* Матрица условий участия (4 ячейки) */
+.cond-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1.5px solid var(--ink);
+  border-left: 1.5px solid var(--ink);
+}
+.cond-cell {
+  padding: 20px 22px;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+.cond-cell--tint { background: var(--tint); }
+.cond-cell dt {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.cond-cell dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.cond-cell small {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--muted);
+}
+
+/* Программа мероприятия */
+.prog-list {
+  border-top: 1.5px solid var(--ink);
+}
+.prog-row {
+  display: grid;
+  grid-template-columns: 140px 36px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.prog-time {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.prog-idx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: var(--tint);
+  border: 1px solid var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.prog-body strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.prog-body p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--muted);
+}
+
+/* Площадка и логистика */
+.venue-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  border: 1.5px solid var(--ink);
+}
+.venue-info {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+.venue-info h3 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+.venue-info p { margin: 0; font-size: 14px; color: var(--muted); font-weight: 300; line-height: 1.5; }
+.venue-map {
+  position: relative;
+  min-height: 200px;
+  background: var(--tint);
+  border-left: 1.5px solid var(--ink);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.venue-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .55;
+}
+.venue-pin {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  align-self: flex-start;
+}
+
+/* Организатор */
+.org-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.org-card {
+  padding: 20px;
+  background: var(--tint);
+  border-left: 4px solid var(--ink);
+}
+.org-card dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.org-card dd { margin: 0; font-size: 15px; font-weight: 500; }
+
+/* ---------- ПРАВЫЙ STICKY САЙДБАР: ПАСПОРТ РЕГИСТРАЦИИ ---------- */
+.sidebar {
+  position: sticky;
+  top: 24px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+.sidebar__head {
+  padding: 20px 24px;
+  background: var(--tint);
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sidebar__head-title {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.sidebar__id {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.sidebar__body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.reg-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+.reg-status i {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  background: var(--st);
+  border: 1.5px solid var(--ink);
+  flex: none;
+}
+.reg-status strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; }
+.reg-status span { display: block; font-size: 13px; color: var(--muted); font-weight: 300; margin-top: 3px; }
+
+.passport-list {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+}
+.passport-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.passport-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.passport-row dt { color: var(--muted); font-weight: 300; }
+.passport-row dd { margin: 0; font-weight: 500; text-align: right; }
+
+.cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cta-main {
+  width: 100%;
+  min-height: 54px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.cta-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+  font-weight: 300;
+}
+.utility-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.util-btn {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid var(--ink);
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.util-btn:hover { background: var(--tint); }
+
+/* ---------- БЛОК «ДРУГИЕ СОБЫТИЯ В АФИШЕ» (КАК .CARD В INDEX.HTML) ---------- */
+.related-sec {
+  margin-top: clamp(56px, 7vw, 96px);
+  padding-top: clamp(40px, 5vw, 64px);
+  border-top: 2px solid var(--ink);
+}
+.related-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.related-title {
+  margin: 0;
+  font-size: clamp(28px, 3.4vw, 48px);
+  line-height: .96;
+  letter-spacing: -.035em;
+}
+.related-title b { font-weight: 600; }
+.related-title span { font-weight: 300; color: var(--soft); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  text-decoration: none;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  --t: 10px;
+  --fr: 12px;
+  --bar: var(--ink);
+  transition: transform .2s;
+}
+.card:hover { transform: translateY(-3px); }
+.card__media {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 auto;
+  aspect-ratio: 4 / 3;
+  padding: var(--fr) var(--fr) 0;
+}
+.card .ph { border: 0; }
+.card .ico {
+  position: absolute;
+  inset: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--bar);
+}
+.card .ico svg { width: min(100%, 72%); height: min(100%, 72%); overflow: visible; }
+.card .ico .a { fill: var(--acc); stroke: none; }
+.flag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 6px 10px;
+  background: var(--moved);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  z-index: 3;
+}
+.card__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+}
+.card__title {
+  font-size: 22px;
+  line-height: 1.05;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.card__title b { display: block; font-weight: 600; }
+.card__title span { display: block; font-weight: 300; margin-top: 3px; }
+.card__meta {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pairs { margin: 0; display: grid; gap: 8px; font-size: 13px; line-height: 1.3; }
+.pairs dt { font-weight: 500; }
+.pairs dd { margin: 0; font-weight: 300; }
+.date {
+  font-size: 28px;
+  margin-left: auto;
+  line-height: .98;
+  letter-spacing: -.04em;
+  text-align: right;
+  white-space: nowrap;
+}
+.date span { display: block; }
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+}
+.status i { width: 9px; height: 9px; background: var(--st); border: 1px solid var(--fg); flex: none; }
+.status em { flex: 1; font-style: normal; }
+.go { margin-left: auto; font-size: 20px; line-height: 1; }
+
+/* ---------- ПОДВАЛ (КАК В INDEX.HTML) ---------- */
+.foot { margin-top: 96px; padding-bottom: 48px; }
+.foot__rule { height: 1px; background: var(--line); }
+.foot__cols {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 32px;
+  padding-top: 28px;
+  font-size: 12px;
+  font-weight: 300;
+}
+.foot__cols b { display: block; font-weight: 500; }
+
+/* ---------- ДЕМОНСТРАЦИОННОЕ МОДАЛЬНОЕ ОКНО «СИРИУС ОНЛАЙН» ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 22, 62, .72);
+  display: none;
+  place-items: center;
+  padding: 20px;
+  z-index: 100;
+}
+.modal-backdrop.open { display: grid; }
+.modal {
+  width: 100%;
+  max-width: 560px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  box-shadow: 12px 12px 0 var(--ink);
+}
+.modal__top {
+  padding: 18px 24px;
+  background: var(--ink);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.modal__top strong { font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+.modal__close {
+  background: none;
+  border: 1px solid rgba(255,255,255,.4);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  line-height: 1;
+}
+.modal__body { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.modal__url {
+  padding: 12px 14px;
+  background: var(--tint);
+  border: 1.5px dashed var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  word-break: break-all;
+}
+.modal__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
+
+/* Тост-уведомление */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  padding: 14px 20px;
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid #fff;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 120;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ---------- АДАПТИВНОСТЬ ---------- */
+@media (max-width: 1080px) {
+  .event-hero { grid-template-columns: minmax(0, 1fr); }
+  .event-hero__media { border-left: 0; border-top: 2px solid var(--ink); min-height: 300px; }
+  .event-layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; order: -1; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .nav { display: none; }
+  .top { gap: 12px; }
+  .search { flex: 1 1 140px; }
+  .top > .btn { padding: 0 14px; min-height: 42px; font-size: 14px; }
+  .cond-grid, .org-grid, .venue-box, .grid, .foot__cols { grid-template-columns: minmax(0, 1fr); }
+  .venue-map { border-left: 0; border-top: 1.5px solid var(--ink); min-height: 160px; }
+  .prog-row { grid-template-columns: 1fr; gap: 6px; }
+  .prog-idx { display: none; }
+  .demo-bar__nav { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ДЕМО-ПАНЕЛЬ ДЛЯ БЫСТРОГО ПЕРЕКЛЮЧЕНИЯ МЕЖДУ ВСЕМИ 12 СОБЫТИЯМИ НА ЗАЩИТЕ КЕЙСА -->
+<div class="demo-bar" role="region" aria-label="Панель демонстрации состояний прототипа">
+  <div class="wrap demo-bar__inner">
+    <span class="demo-bar__badge">Кейс 03 · Прототип Event Page</span>
+    <label class="demo-bar__label" for="eventSwitcher">Событие из набора:</label>
+    <select class="demo-bar__select" id="eventSwitcher"></select>
+    <div class="demo-bar__nav">
+      <button class="demo-btn" id="prevEvent" type="button">← Пред.</button>
+      <button class="demo-btn" id="nextEvent" type="button">След. →</button>
+    </div>
+    <div class="demo-pills" id="quickPills" aria-label="Быстрые фильтры состояний"></div>
+  </div>
+</div>
+
+<!-- ШАПКА (ЕДИНАЯ С INDEX.HTML) -->
+<header class="top wrap">
+  <a class="logo" href="index.html" aria-label="ИНТЦ Сириус — на главную">
+    <!-- Встроенный геометрический логотип ИНТЦ «Сириус» -->
+    <svg width="136" height="28" viewBox="0 0 136 28" fill="none" aria-hidden="true">
+      <path d="M14 2L24.4 8V20L14 26L3.6 20V8L14 2Z" stroke="#423D93" stroke-width="2.2"/>
+      <circle cx="14" cy="14" r="3.2" fill="#423D93"/>
+      <path d="M14 2V10.8M24.4 8L16.8 12.4M3.6 8L11.2 12.4" stroke="#423D93" stroke-width="1.6"/>
+      <text x="34" y="20" fill="#423D93" font-family="Rubik, sans-serif" font-weight="600" font-size="18" letter-spacing="-0.03em">СИРИУС</text>
+      <text x="108" y="13" fill="#5E58A0" font-family="Rubik, sans-serif" font-weight="500" font-size="8.5" letter-spacing="0.06em">ИНТЦ</text>
+    </svg>
+  </a>
+  <nav class="nav" aria-label="Основное меню">
+    <a href="index.html" aria-current="page">Афиша</a>
+    <a href="#residents" onclick="showToast('Раздел «Резидентам» — в основной навигации портала ИНТЦ');return false;">Резидентам</a>
+    <a href="#about" onclick="showToast('Раздел «О центре» — в основной навигации портала ИНТЦ');return false;">О центре</a>
+  </nav>
+  <label class="search">
+    <span class="sr">Быстрый переход к событию</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+    </svg>
+    <input id="quickSearch" type="search" placeholder="Найти другое событие в наборе..." list="eventsDatalist" autocomplete="off">
+    <datalist id="eventsDatalist"></datalist>
+  </label>
+  <button class="btn btn--fill" type="button" onclick="openSiriusOnline(true)">Сириус Онлайн →</button>
+</header>
+
+<!-- ХЛЕБНЫЕ КРОШКИ И КНОПКА ВОЗВРАТА -->
+<div class="wrap subnav">
+  <nav class="crumbs" aria-label="Хлебные крошки" id="breadcrumbs"></nav>
+  <a class="back-link" href="index.html" onclick="if(document.referrer.includes('index.html')){history.back();return false;}">← Вернуться в афишу</a>
+</div>
+
+<!-- ОСНОВНОЙ КОНТЕНТ СТРАНИЦЫ СОБЫТИЯ -->
+<main class="wrap" id="eventRoot"></main>
+
+<!-- ПОДВАЛ (ЕДИНЫЙ С INDEX.HTML) -->
+<footer class="foot wrap">
+  <div class="foot__rule"></div>
+  <div class="foot__cols">
+    <div>
+      <svg width="124" height="24" viewBox="0 0 136 28" fill="none" aria-hidden="true">
+        <path d="M14 2L24.4 8V20L14 26L3.6 20V8L14 2Z" stroke="#423D93" stroke-width="2.2"/>
+        <circle cx="14" cy="14" r="3.2" fill="#423D93"/>
+        <text x="34" y="20" fill="#423D93" font-family="Rubik, sans-serif" font-weight="600" font-size="18" letter-spacing="-0.03em">СИРИУС</text>
+      </svg>
+    </div>
+    <div><b>Регистрация</b>на все события — в «Сириус Онлайн»</div>
+    <div><b>Время</b>московское (МСК)</div>
+    <div><b>Площадка</b>Федеральная территория «Сириус»</div>
+  </div>
+</footer>
+
+<!-- ДЕМОНСТРАЦИОННОЕ МОДАЛЬНОЕ ОКНО ПЕРЕХОДА В «СИРИУС ОНЛАЙН» -->
+<div class="modal-backdrop" id="regModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal__top">
+      <strong id="modalTitle">Переход во внешнюю систему «Сириус Онлайн»</strong>
+      <button class="modal__close" type="button" id="closeModal" aria-label="Закрыть окно">×</button>
+    </div>
+    <div class="modal__body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   ДАННЫЕ ВСЕХ 12 СОБЫТИЙ ИЗ ПРИЛОЖЕНИЯ К КЕЙСУ 03 «ЦИФРОВАЯ АФИША ИНТЦ СИРИУС»
+   ========================================================================== */
+const DIR_LABEL = {
+  tech: 'Технологии и инновации',
+  sci: 'Наука и просвещение',
+  biz: 'Бизнес и кооперация',
+  edu: 'Образование и ИИ'
+};
+
+const FMT_LABEL = {
+  off: 'Офлайн',
+  on: 'Онлайн',
+  hyb: 'Гибрид'
+};
+
+const BG = { tech: 'var(--tech)', sci: 'var(--sci)', biz: 'var(--biz)', edu: 'var(--edu)' };
+const FG = { tech: '#FFFFFF', sci: '#423D93', biz: '#423D93', edu: '#2B2760' };
+const BAR = { tech: '#99C8EE', sci: '#423D93', biz: '#423D93', edu: '#2B2760' };
+const ACC = { tech: '#DD8D8A', sci: '#A04F7B', biz: '#A04F7B', edu: '#423D93' };
+
+/* Геометрическая SVG-графика для событий без фото (из визуальной системы index.html) */
+const IC = {
+  net: '<path d="M22 70L42 44L56 72L76 66L90 38M76 66L96 86"/><g style="fill:var(--bg)"><circle cx="22" cy="70" r="8"/><circle cx="42" cy="44" r="8"/><circle cx="56" cy="72" r="8"/><circle cx="76" cy="66" r="8"/><circle cx="90" cy="38" r="8"/><circle cx="96" cy="86" r="8"/></g><circle cx="56" cy="72" r="3" class="a"/>',
+  tangent: '<circle cx="60" cy="60" r="44"/><circle cx="60" cy="71" r="33"/><circle cx="60" cy="82" r="22"/><circle cx="60" cy="94" r="10"/><circle cx="60" cy="104" r="3.5" class="a"/>',
+  venn: '<circle cx="60" cy="44" r="25"/><circle cx="45" cy="70" r="25"/><circle cx="75" cy="70" r="25"/><circle cx="60" cy="61" r="3.5" class="a"/>',
+  orbit: '<path d="M60 12L102 36V84L60 108L18 84V36Z"/><path d="M60 34L83 47V73L60 86L37 73V47Z" stroke-width="1.6" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="11"/><path d="M60 60V12M60 60L102 36" stroke-width="1.6"/><circle cx="60" cy="60" r="3.5" class="a"/><circle cx="102" cy="36" r="5" class="a"/>',
+  layers: '<path d="M60 18L100 38L60 58L20 38Z"/><path d="M20 50L60 70L100 50"/><path d="M20 62L60 82L100 62"/><path d="M20 74L60 94L100 74"/><circle cx="60" cy="58" r="3.5" class="a"/>',
+  wave: '<path d="M14 60C14 30 46 30 46 60S78 90 78 60S106 36 106 60"/><path d="M14 60C14 44 30 44 30 60M46 60C46 44 62 44 62 60"/><g style="fill:var(--bg)"><circle cx="14" cy="60" r="5"/><circle cx="46" cy="60" r="5"/><circle cx="78" cy="60" r="5"/><circle cx="106" cy="60" r="5"/></g><circle cx="62" cy="60" r="3.5" class="a"/>'
+};
+
+/* Тематические SVG-постеры высокого разрешения для событий с обложкой-фотографией (работают автономно без внешних файлов) */
+function makePosterPhotoDataUrl(theme) {
+  const configs = {
+    innov: { bg1: '#1E2C7A', bg2: '#3B66C4', accent: '#99C8EE', title: 'СИРИУС ИННОВАЦИИ', sub: 'ТЕХНОЛОГИЧЕСКИЙ ФОРУМ · ИНТЦ' },
+    start: { bg1: '#26225E', bg2: '#5B4FA8', accent: '#DD8D8A', title: 'ХАКАТОН «СТАРТ»', sub: 'ИИ-ИНСТРУМЕНТЫ ДЛЯ ШКОЛЬНИКОВ' },
+    hotel: { bg1: '#0E488A', bg2: '#2B87D3', accent: '#78A7DA', title: 'ТЕХНОЛОГИИ БУДУЩЕГО', sub: 'ГОСТИНИЧНАЯ ИНДУСТРИЯ И ТУРИЗМ' },
+    lect:  { bg1: '#1D4D78', bg2: '#4689B8', accent: '#99C8EE', title: 'ОТКРЫТЫЙ ЛЕКТОРИЙ', sub: 'ПАРК НАУКИ И ИСКУССТВА · СИРИУС' },
+    expo:  { bg1: '#2E2873', bg2: '#534BA6', accent: '#C3BDDD', title: 'ВЫСТАВКА ПРОЕКТОВ', sub: 'РАЗРАБОТКИ РЕЗИДЕНТОВ ИНТЦ' },
+    ctrl:  { bg1: '#3B1E4A', bg2: '#7A3B69', accent: '#DD8D8A', title: 'CTRL + VIBE', sub: 'ХАКАТОН МОБИЛЬНОЙ РАЗРАБОТКИ' },
+    sport: { bg1: '#1A3E63', bg2: '#2F6E9E', accent: '#99C8EE', title: 'СПОРТ БУДУЩЕГО', sub: 'ОТРАСЛЕВАЯ ВСТРЕЧА РЕЗИДЕНТОВ' }
+  };
+  const c = configs[theme] || configs.innov;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="680" viewBox="0 0 900 680">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c.bg1}"/>
+        <stop offset="100%" stop-color="${c.bg2}"/>
+      </linearGradient>
+      <pattern id="grid" width="45" height="45" patternUnits="userSpaceOnUse">
+        <path d="M 45 0 L 0 0 0 45" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="900" height="680" fill="url(#g)"/>
+    <rect width="900" height="680" fill="url(#grid)"/>
+    <circle cx="690" cy="210" r="190" fill="none" stroke="${c.accent}" stroke-width="2" stroke-opacity="0.5"/>
+    <circle cx="690" cy="210" r="120" fill="${c.accent}" fill-opacity="0.18"/>
+    <path d="M520 520 L690 210 L840 460 Z" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity="0.35"/>
+    <rect x="56" y="470" width="76" height="8" fill="${c.accent}"/>
+    <text x="56" y="535" fill="#ffffff" font-family="Arial, sans-serif" font-weight="700" font-size="38" letter-spacing="-1">${c.title}</text>
+    <text x="56" y="575" fill="${c.accent}" font-family="Arial, sans-serif" font-weight="500" font-size="18" letter-spacing="2">${c.sub}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+}
+
+const EVENTS = [
+  {
+    num: '01',
+    id: 'innov',
+    d: 'tech',
+    b: 'Сириус Инновации',
+    l: 'Технологический форум',
+    topic: 'Технологии и бизнес',
+    type: 'Форум',
+    fmt: 'off',
+    city: 'ФТ «Сириус»',
+    place: 'Технопарк ИНТЦ',
+    address: 'Федеральная территория «Сириус», Олимпийский проспект, 1, Технопарк ИНТЦ',
+    start: '2026-12-10',
+    end: '2026-12-11',
+    time: '10:00 — 18:00 (МСК)',
+    aud: 'Технологические компании, стартапы, инвесторы',
+    access: 'Для всех',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Запланировано',
+    st: 'open',
+    regState: 'Регистрация открыта',
+    status: 'Регистрация открыта до 08.12',
+    deadline: '08 декабря 2026, 23:59',
+    shortDesc: 'Форум о выводе технологий на рынок и деловой кооперации.',
+    fullDesc: [
+      'Ключевое деловое событие Инновационного научно-технологического центра «Сириус» для высокотехнологичных компаний, стартапов и венчурных инвесторов.',
+      'Площадка для знакомства с передовыми разработками резидентов, обсуждения перспектив внедрения технологий в реальный сектор экономики и поиска индустриальных партнёров.'
+    ],
+    program: [
+      { time: '10:00 — 10:45', title: 'Официальное открытие форума', desc: 'Приветственное слово руководства ИНТЦ «Сириус» и ключевых индустриальных партнёров.' },
+      { time: '11:00 — 13:00', title: 'Панельная дискуссия', desc: '«От лабораторного прототипа к серийному внедрению: инструменты поддержки технологических компаний».' },
+      { time: '14:00 — 16:30', title: 'Презентации проектов и питч-сессия', desc: 'Демонстрация решений резидентов ИНТЦ перед инвесторами и корпоративными заказчиками.' },
+      { time: '16:30 — 18:00', title: 'Деловой нетворкинг и B2B-встречи', desc: 'Индивидуальные переговоры и обсуждение пилотных проектов.' }
+    ],
+    organizer: 'ИНТЦ «Сириус» при поддержке партнёров экосистемы',
+    contact: 'events@sirius-intc.ru · +7 (862) 241-98-00',
+    photoTheme: 'innov',
+    icon: 'layers'
+  },
+  {
+    num: '02',
+    id: 'start',
+    d: 'edu',
+    b: 'Хакатон «Старт»',
+    l: 'Для лицеистов и гимназистов',
+    topic: 'Образование и ИИ',
+    type: 'Хакатон',
+    fmt: 'off',
+    city: 'ФТ «Сириус»',
+    place: 'Образовательная площадка',
+    address: 'Федеральная территория «Сириус», Президентский Лицей «Сириус»',
+    start: '2026-12-05',
+    end: '2026-12-06',
+    time: '10:00 — 17:00 (МСК)',
+    aud: 'Лицеисты и гимназисты',
+    access: 'По отбору',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Запланировано',
+    st: 'closed',
+    regState: 'Регистрация закрыта',
+    status: 'Регистрация закрыта (до 25.11)',
+    deadline: '25 ноября 2026 (завершена)',
+    shortDesc: 'Командная работа школьников над собственными ИИ-инструментами.',
+    fullDesc: [
+      'Практический двухдневный хакатон по искусственному интеллекту для учащихся Президентского Лицея и Гимназии «Сириус».',
+      'Участники объединяются в проектные команды, формулируют прикладную задачу, собирают рабочий прототип ИИ-сервиса и представляют решение экспертному жюри и наставникам из ИТ-индустрии.'
+    ],
+    program: [
+      { time: '10:00 — 11:00', title: 'Постановка задач и формирование команд', desc: 'Знакомство с кейсами от наставников и выбор трека разработки.' },
+      { time: '11:00 — 16:00', title: 'Практическая разработка прототипов', desc: 'Проектирование архитектуры, работа с моделями ИИ и сборка MVP.' },
+      { time: '16:00 — 17:30', title: 'Экспертные консультации (чекпоинты)', desc: 'Обратная связь от менторов по технической реализации и продуктовой логике.' },
+      { time: '14:00 — 17:00 (День 2)', title: 'Финальная защита проектов', desc: 'Демонстрация работающих ИИ-инструментов и награждение команд.' }
+    ],
+    organizer: 'ИНТЦ «Сириус», Президентский Лицей «Сириус»',
+    contact: 'edu-hack@sirius-intc.ru',
+    photoTheme: 'start',
+    icon: 'wave'
+  },
+  {
+    num: '03',
+    id: 'hotel',
+    d: 'tech',
+    b: 'Технологии будущего',
+    l: 'Гостиничная индустрия',
+    topic: 'Технологии и туризм',
+    type: 'Форум',
+    fmt: 'hyb',
+    city: 'ФТ «Сириус» + Онлайн',
+    place: 'Конференц-площадка',
+    address: 'Федеральная территория «Сириус», Отель «Омега Сириус» / трансляция в Сириус Онлайн',
+    start: '2026-12-15',
+    time: '10:30 — 17:00 (МСК)',
+    aud: 'Отельеры, разработчики, руководители',
+    access: 'Для всех',
+    pay: 'paid',
+    priceText: 'Платно (по билетам)',
+    eventState: 'Запланировано',
+    st: 'open',
+    regState: 'Регистрация открыта',
+    status: 'Регистрация открыта до 13.12',
+    deadline: '13 декабря 2026, 20:00',
+    shortDesc: 'Технологические решения для гостеприимства и туризма.',
+    fullDesc: [
+      'Отраслевой форум собирает в Сириусе инноваторов, разработчиков цифровых платформ и лидеров гостиничной индустрии.',
+      'Участники обсуждают внедрение цифровых сервисов, VR-туров, автоматизацию операционных процессов и практические кейсы трансформации гостиничного бизнеса.'
+    ],
+    program: [
+      { time: '10:30 — 12:00', title: 'Экспертные выступления', desc: 'Тренды цифровизации гостеприимства и умной городской среды в 2026–2027 годах.' },
+      { time: '12:30 — 14:30', title: 'Демонстрации решений резидентов', desc: 'Интерактивная зона: VR-презентации объектов, системы управления отелем и ИИ-консьержи.' },
+      { time: '15:00 — 17:00', title: 'Открытая дискуссия', desc: 'Диалог отельеров и технологических компаний: запросы бизнеса и пилотные внедрения.' }
+    ],
+    organizer: 'ИНТЦ «Сириус»',
+    contact: 'hospitality@sirius-intc.ru',
+    photoTheme: 'hotel',
+    icon: 'layers'
+  },
+  {
+    num: '04',
+    id: 'meet',
+    d: 'biz',
+    b: 'Встреча резидентов',
+    l: 'Новые проекты',
+    topic: 'Бизнес и кооперация',
+    type: 'Деловая встреча',
+    fmt: 'off',
+    city: 'ФТ «Сириус»',
+    place: 'Технопарк ИНТЦ',
+    address: 'Федеральная территория «Сириус», Технопарк ИНТЦ, зал «Атом»',
+    start: '2026-12-03',
+    time: '16:00 — 19:00 (МСК)',
+    aud: 'Компании-резиденты',
+    access: 'Только резиденты',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Запланировано',
+    st: 'open',
+    regState: 'Регистрация открыта',
+    status: 'Регистрация открыта до 02.12',
+    deadline: '02 декабря 2026, 18:00',
+    shortDesc: 'Знакомство с новыми резидентами и обмен опытом.',
+    fullDesc: [
+      'Закрытая рабочая встреча сообщества резидентов Инновационного научно-технологического центра «Сириус».',
+      'Новые компании-участники рассказывают о своих технологических разработках, компетенциях команд и обсуждают потенциальные совместные проекты внутри экосистемы.'
+    ],
+    program: [
+      { time: '16:00 — 17:15', title: 'Представление проектов новых резидентов', desc: 'Короткие питчи команд по 7 минут с фокусом на технологический стек и задачи.' },
+      { time: '17:15 — 18:00', title: 'Сессия вопросов и ответов', desc: 'Обсуждение точек синергии между действующими и новыми резидентами ИНТЦ.' },
+      { time: '18:00 — 19:00', title: 'Деловое общение', desc: 'Неформальный обмен контактами и обсуждение кооперации.' }
+    ],
+    organizer: 'Дирекция по работе с резидентами ИНТЦ «Сириус»',
+    contact: 'residents@sirius-intc.ru',
+    icon: 'net'
+  },
+  {
+    num: '05',
+    id: 'lect',
+    d: 'sci',
+    b: 'Открытый лекторий',
+    l: 'Научно-популярный',
+    topic: 'Наука и просвещение',
+    type: 'Лекторий',
+    fmt: 'off',
+    city: 'ФТ «Сириус»',
+    place: 'Парк науки и искусства',
+    address: 'Федеральная территория «Сириус», Олимпийский проспект, 1, Парк науки и искусства',
+    start: '2026-12-23',
+    time: '12:00 — 15:00 (МСК)',
+    aud: 'Жители, гости, семьи, студенты',
+    access: 'Для всех',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Запланировано',
+    st: 'soon',
+    regState: 'Регистрация скоро',
+    status: 'Регистрация откроется скоро',
+    deadline: 'Старт регистрации — 10 декабря 2026',
+    shortDesc: 'Открытые выступления о науке и технологических разработках.',
+    fullDesc: [
+      'Доступные научно-популярные лекции для широкой аудитории в День федеральной территории «Сириус».',
+      'Учёные и инженеры-резиденты простым языком расскажут о современных исследованиях в биомедицине, климатологии, робототехнике и новых материалах.'
+    ],
+    program: [
+      { time: '12:00 — 13:30', title: 'Серия научно-популярных лекций', desc: 'Три выступления исследователей ИНТЦ о технологиях, меняющих повседневную жизнь.' },
+      { time: '13:30 — 15:00', title: 'Вопросы аудитории и открытый микрофон', desc: 'Живой диалог со спикерами, обсуждение научных карьерных траекторий.' }
+    ],
+    organizer: 'ИНТЦ «Сириус»',
+    contact: 'lectorium@sirius-intc.ru',
+    photoTheme: 'lect',
+    icon: 'orbit'
+  },
+  {
+    num: '06',
+    id: 'expo',
+    d: 'tech',
+    b: 'Выставка проектов',
+    l: 'Резиденты ИНТЦ «Сириус»',
+    topic: 'Технологии и наука',
+    type: 'Выставка',
+    fmt: 'off',
+    city: 'ФТ «Сириус»',
+    place: 'Парк науки и искусства',
+    address: 'Федеральная территория «Сириус», Олимпийский проспект, 1, центральный атриум',
+    start: '2026-12-23',
+    time: '11:00 — 18:00 (МСК)',
+    aud: 'Жители, гости, профессиональное сообщество',
+    access: 'Для всех',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Запланировано',
+    st: 'open',
+    regState: 'Регистрация открыта',
+    status: 'Регистрация открыта до 22.12',
+    deadline: '22 декабря 2026, 23:59',
+    shortDesc: 'Знакомство с технологическими проектами резидентов.',
+    fullDesc: [
+      'Открытая экспозиция инженерных, медицинских и цифровых разработок компаний-резидентов ИНТЦ для жителей и гостей города.',
+      'Посетители смогут увидеть действующие образцы оборудования, протестировать программные продукты, поговорить напрямую с командами разработчиков и узнать, какие задачи решают их продукты.'
+    ],
+    program: [
+      { time: '11:00 — 18:00', title: 'Работа интерактивной экспозиции', desc: 'Стенды компаний-резидентов в центральном атриуме Парка науки и искусства.' },
+      { time: '12:00 — 16:00', title: 'Живые демонстрации прототипов', desc: 'Тестирование устройств и программных комплексов каждые 30 минут.' },
+      { time: '16:00 — 18:00', title: 'Общение с разработчиками и экскурсии', desc: 'Обзорные туры по стендам для гостей и потенциальных партнёров.' }
+    ],
+    organizer: 'ИНТЦ «Сириус»',
+    contact: 'expo@sirius-intc.ru',
+    photoTheme: 'expo',
+    icon: 'layers'
+  },
+  {
+    num: '07',
+    id: 'accel',
+    d: 'biz',
+    b: 'Акселератор «Сириус»',
+    l: 'Интенсив для команд',
+    topic: 'Предпринимательство',
+    type: 'Интенсив',
+    fmt: 'hyb',
+    city: 'ФТ «Сириус» + Онлайн',
+    place: 'Университет «Сириус»',
+    address: 'Федеральная территория «Сириус», Олимпийский проспект, 1, Научно-технологический университет «Сириус»',
+    start: '2026-12-08',
+    end: '2026-12-09',
+    time: '09:30 — 17:00 (МСК)',
+    aud: 'Резиденты и научные команды',
+    access: 'По отбору',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Запланировано',
+    st: 'closed',
+    regState: 'Регистрация закрыта',
+    status: 'Регистрация закрыта (до 20.11)',
+    deadline: '20 ноября 2026 (набор завершён)',
+    shortDesc: 'Интенсив по коммерциализации научных и технологических проектов.',
+    fullDesc: [
+      'Двухдневный практический интенсив для научных коллективов и стартапов ранних стадий, готовящихся к выходу на рынок.',
+      'Вместе с трекерами и отраслевыми экспертами команды уточняют продуктовые гипотезы, оценивают объём целевого рынка, формируют финансовую модель и план дальнейшего развития.'
+    ],
+    program: [
+      { time: '09:30 — 13:00', title: 'Работа над продуктом и ценностным предложением', desc: 'Диагностика проектов, сегментация клиентов и проверка гипотез.' },
+      { time: '14:00 — 17:00', title: 'Индивидуальные консультации с трекерами', desc: 'Проработка дорожной карты коммерциализации и защиты интеллектуальной собственности.' },
+      { time: '14:00 — 17:00 (День 2)', title: 'Итоговые презентации команд', desc: 'Представление обновлённых стратегий развития экспертному совету.' }
+    ],
+    organizer: 'ИНТЦ «Сириус», Университет «Сириус»',
+    contact: 'accel@sirius-intc.ru',
+    icon: 'tangent'
+  },
+  {
+    num: '08',
+    id: 'ctrl',
+    d: 'edu',
+    b: 'Ctrl+Vibe',
+    l: 'Мобильная разработка',
+    topic: 'ИТ и образование',
+    type: 'Хакатон',
+    fmt: 'off',
+    city: 'ФТ «Сириус»',
+    place: 'Учебная площадка',
+    address: 'Федеральная территория «Сириус», Учебный корпус ИНТЦ / площадка «Росатом»',
+    start: '2026-12-18',
+    end: '2026-12-20',
+    movedFrom: '11.12.2026',
+    time: '10:00 — 18:00 (МСК)',
+    aud: 'Студенты ИТ-направлений',
+    access: 'По отбору',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Перенесено',
+    flag: 'Новая дата: с 11.12',
+    st: 'moved',
+    regState: 'Регистрация закрыта',
+    status: 'Перенесено с 11.12 · Отбор завершён',
+    deadline: '24 ноября 2026 (отбор завершён)',
+    shortDesc: 'Практический хакатон по созданию цифровых продуктов.',
+    fullDesc: [
+      'Студенческий хакатон «Ctrl+Vibe» для ИТ-специалитета и профильных направлений, где команды решают реальные технологические задачи партнёров и демонстрируют прототипы цифровых продуктов.',
+      'Обратите внимание: проведение мероприятия перенесено с 11 декабря на 18–20 декабря 2026 года. Все ранее одобренные заявки участников сохраняют силу.'
+    ],
+    program: [
+      { time: '10:00 — 11:30 (18.12)', title: 'Брифинг и выдача кейсов от партнёров', desc: 'Разбор технических требований, критериев оценки и доступных API.' },
+      { time: '12:00 — 18:00 (18–19.12)', title: 'Командная разработка и менторские сессии', desc: 'Создание мобильных и веб-приложений, промежуточные ревью кода.' },
+      { time: '14:00 — 18:00 (20.12)', title: 'Демо-день и оценка проектов', desc: 'Публичная защита решений и подведение итогов.' }
+    ],
+    organizer: 'ИНТЦ «Сириус»',
+    contact: 'ctrlvibe@sirius-intc.ru',
+    photoTheme: 'ctrl',
+    icon: 'wave'
+  },
+  {
+    num: '09',
+    id: 'sport',
+    d: 'tech',
+    b: 'Спорт будущего',
+    l: 'Встреча резидентов',
+    topic: 'Спорт и технологии',
+    type: 'Деловая встреча',
+    fmt: 'off',
+    city: 'ФТ «Сириус»',
+    place: 'Конференц-площадка',
+    address: 'Федеральная территория «Сириус», Конференц-центр ИНТЦ',
+    start: '2026-11-20',
+    time: '15:00 — 18:00 (МСК)',
+    aud: 'Резиденты и отраслевые специалисты',
+    access: 'По приглашению',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Завершено',
+    st: 'done',
+    regState: 'Мероприятие завершено',
+    status: 'Завершено 20.11.2026',
+    deadline: '18 ноября 2026 (завершено)',
+    shortDesc: 'Обсуждение технологических решений и кооперации в спортивной отрасли.',
+    fullDesc: [
+      'Профильная встреча профессионального сообщества и резидентов ИНТЦ «Сириус» в контексте научно-практической конференции по спортивным технологиям.',
+      'Участники представили разработки в области спортивной аналитики, биомеханики, носимых сенсоров и цифровых платформ подготовки атлетов.'
+    ],
+    program: [
+      { time: '15:00 — 16:15', title: 'Презентации технологических решений', desc: 'Кейсы резидентов ИНТЦ для профессионального и массового спорта.' },
+      { time: '16:15 — 17:15', title: 'Отраслевое обсуждение', desc: 'Запросы спортивных федераций и возможности тестирования разработок на базе Сириуса.' },
+      { time: '17:15 — 18:00', title: 'Нетворкинг', desc: 'Обмен контактами и формирование рабочих групп.' }
+    ],
+    organizer: 'ИНТЦ «Сириус»',
+    contact: 'sport-tech@sirius-intc.ru',
+    photoTheme: 'sport',
+    icon: 'layers'
+  },
+  {
+    num: '10',
+    id: 'pharma',
+    d: 'sci',
+    b: 'Фармфорум «Россия — Китай»',
+    l: 'Международный, Шанхай',
+    topic: 'Биомедицина и фармацевтика',
+    type: 'Международный форум',
+    fmt: 'hyb',
+    city: 'Шанхай + Онлайн',
+    place: 'Шанхай, Конференц-площадка',
+    address: 'г. Шанхай (КНР), Международный выставочный и конференц-центр / онлайн-подключение',
+    start: '2027-01-22',
+    time: '09:00 — 17:00 (МСК)',
+    aud: 'Фармкомпании, исследователи, партнёры',
+    access: 'Для всех',
+    pay: 'paid',
+    priceText: 'Платно (делегатский взнос)',
+    eventState: 'Запланировано',
+    st: 'soon',
+    regState: 'Регистрация скоро',
+    status: 'Регистрация откроется скоро',
+    deadline: 'Старт регистрации — 15 декабря 2026',
+    shortDesc: 'Обмен опытом и развитие международного сотрудничества в фармацевтике.',
+    fullDesc: [
+      'Международный отраслевой форум, посвящённый развитию российско-китайского научно-технологического партнёрства в области биомедицины и фармацевтики.',
+      'В центре внимания — проведение совместных клинических исследований, гармонизация регуляторных требований, трансфер технологий и локализация производства инновационных препаратов.'
+    ],
+    program: [
+      { time: '09:00 — 12:30 (МСК)', title: 'Пленарные дискуссии', desc: 'Регулирование обращения лекарственных средств и международные клинические исследования.' },
+      { time: '13:30 — 17:00 (МСК)', title: 'Отраслевые презентации и партнёрская сессия', desc: 'Представление R&D-портфелей фармацевтических компаний России и Китая.' }
+    ],
+    organizer: 'ИНТЦ «Сириус» при участии компании-резидента «ОСТ»',
+    contact: 'pharma-forum@sirius-intc.ru',
+    icon: 'orbit'
+  },
+  {
+    num: '11',
+    id: 'conf',
+    d: 'sci',
+    b: 'Конференция ИНТЦ',
+    l: 'Обмен практиками развития',
+    topic: 'Наука и инновации',
+    type: 'Конференция',
+    fmt: 'on',
+    city: 'Онлайн',
+    place: 'Видеоконференция',
+    address: 'Онлайн-платформа «Сириус Онлайн» (ссылка направляется после регистрации)',
+    start: '2026-12-17',
+    time: '11:00 — 15:00 (МСК)',
+    aud: 'Представители ИНТЦ, эксперты, партнёры',
+    access: 'Для всех',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Запланировано',
+    st: 'open',
+    regState: 'Регистрация открыта',
+    status: 'Регистрация открыта до 16.12',
+    deadline: '16 декабря 2026, 20:00',
+    shortDesc: 'Обмен практиками развития инновационных научно-технологических центров.',
+    fullDesc: [
+      'Профессиональная онлайн-конференция для управленческих команд инновационных научно-технологических центров, технопарков, институтов развития и индустриальных партнёров.',
+      'Эксперты обсудят модели кооперации с университетами, развитие исследовательской инфраструктуры и меры поддержки высокотехнологичных компаний.'
+    ],
+    program: [
+      { time: '11:00 — 12:30', title: 'Экспертные доклады', desc: 'Кейсы управления инновационной инфраструктурой и привлечения резидентов.' },
+      { time: '12:45 — 14:15', title: 'Круглый стол', desc: 'Сетевое взаимодействие ИНТЦ и совместные межрегиональные программы.' },
+      { time: '14:15 — 15:00', title: 'Открытая сессия вопросов', desc: 'Обсуждение предложений участников и подведение итогов.' }
+    ],
+    organizer: 'ИНТЦ «Сириус»',
+    contact: 'conf@sirius-intc.ru',
+    icon: 'venn'
+  },
+  {
+    num: '12',
+    id: 'cancel',
+    d: 'biz',
+    b: 'Встреча резидентов',
+    l: 'Неформальный нетворкинг',
+    topic: 'Бизнес и кооперация',
+    type: 'Нетворкинг',
+    fmt: 'off',
+    city: 'ФТ «Сириус»',
+    place: 'Открытая площадка',
+    address: 'Федеральная территория «Сириус», Открытая терраса Технопарка ИНТЦ',
+    start: '2026-12-12',
+    time: '15:00 — 18:00 (МСК)',
+    aud: 'Резиденты и партнёры',
+    access: 'По приглашению',
+    pay: 'free',
+    priceText: 'Бесплатно',
+    eventState: 'Отменено',
+    flag: 'Мероприятие отменено',
+    st: 'moved',
+    regState: 'Регистрация закрыта (отмена)',
+    status: 'Мероприятие отменено',
+    deadline: '26 ноября 2026 (отменено)',
+    shortDesc: 'Неформальная встреча компаний и партнёров.',
+    fullDesc: [
+      'Неформальная встреча компаний-резидентов и технологических партнёров для обмена достижениями года и формирования новых деловых контактов.',
+      'Внимание: проведение мероприятия 12 декабря 2026 года отменено. О новой дате встречи резидентов будет сообщено дополнительно в рассылке ИНТЦ и в системе «Сириус Онлайн».'
+    ],
+    program: [
+      { time: '15:00 — 16:15', title: 'Короткие презентации итогов года (отменено)', desc: 'Обзор ключевых запусков компаний-резидентов.' },
+      { time: '16:15 — 18:00', title: 'Неформальное общение (отменено)', desc: 'Свободный нетворкинг участников экосистемы.' }
+    ],
+    organizer: 'Дирекция по работе с резидентами ИНТЦ «Сириус»',
+    contact: 'residents@sirius-intc.ru',
+    icon: 'net'
+  }
+];
+
+/* ==========================================================================
+   УТИЛИТЫ ФОРМАТИРОВАНИЯ И РЕНДЕРА
+   ========================================================================== */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const parseDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const ddmm = dt => pad(dt.getDate()) + '.' + pad(dt.getMonth() + 1);
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+function formatHeroDate(e) {
+  const s = parseDate(e.start);
+  if (!e.end) return `${s.getDate()} ${MONTHS_GEN[s.getMonth()]} ${s.getFullYear()}`;
+  const en = parseDate(e.end);
+  if (s.getMonth() === en.getMonth()) {
+    return `${s.getDate()}–${en.getDate()} ${MONTHS_GEN[s.getMonth()]} ${s.getFullYear()}`;
+  }
+  return `${ddmm(s)} — ${ddmm(en)}.${en.getFullYear()}`;
+}
+
+function cardDateLines(e) {
+  const s = parseDate(e.start);
+  return e.end ? [ddmm(s), '→ ' + ddmm(parseDate(e.end))] : [ddmm(s), '— ' + s.getFullYear()];
+}
+
+function getStatusColorVar(e) {
+  if (e.eventState === 'Отменено' || e.eventState === 'Перенесено') return 'var(--moved)';
+  if (e.eventState === 'Завершено') return 'var(--done)';
+  return `var(--${e.st})`;
+}
+
+/* ==========================================================================
+   РЕНДЕР СТРАНИЦЫ СОБЫТИЯ
+   ========================================================================== */
+let currentEvent = EVENTS[0];
+
+function renderEvent(id) {
+  const e = EVENTS.find(item => item.id === id) || EVENTS[0];
+  currentEvent = e;
+
+  // Обновляем URL hash и селектор демо-панели
+  if (location.hash !== '#' + e.id) {
+    history.replaceState(null, '', '#' + e.id);
+  }
+  document.getElementById('eventSwitcher').value = e.id;
+  document.querySelectorAll('.demo-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.id === e.id);
+  });
+
+  // Хлебные крошки
+  document.getElementById('breadcrumbs').innerHTML = `
+    <a href="index.html">Главная</a>
+    <span aria-hidden="true">→</span>
+    <a href="index.html">Мероприятия</a>
+    <span aria-hidden="true">→</span>
+    <a href="index.html">Цифровая афиша</a>
+    <span aria-hidden="true">→</span>
+    <span aria-current="page">${esc(e.b)}</span>
+  `;
+
+  const stColor = getStatusColorVar(e);
+  const ruleColor = e.d === 'tech' ? 'rgba(255,255,255,.32)' : 'rgba(66,61,147,.28)';
+  const isCancelled = e.eventState === 'Отменено';
+  const isMoved = e.eventState === 'Перенесено';
+  const isDone = e.eventState === 'Завершено';
+
+  // Медиа-часть Hero (фото-постер или фирменная векторная графика)
+  const mediaHtml = e.photoTheme
+    ? `<div class="ph">
+         <img src="${makePosterPhotoDataUrl(e.photoTheme)}" alt="${esc(e.b)}">
+         <i class="bar-h"></i>
+         <i class="bar-v"></i>
+       </div>
+       <span class="media-caption">${esc(e.type)} · ${esc(FMT_LABEL[e.fmt])}</span>`
+    : `<div class="ico-wrap" style="--acc:${ACC[e.d]}">
+         <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+           ${IC[e.icon]}
+         </svg>
+         <i class="bar-h"></i>
+         <i class="bar-v"></i>
+       </div>
+       <span class="media-caption">Визуальный знак направления · ${esc(e.type)}</span>`;
+
+  // Плашка особого состояния (Перенесено / Отменено / Завершено)
+  let noticeHtml = '';
+  if (isMoved) {
+    noticeHtml = `<div class="notice-banner" role="status">
+      <div>
+        <strong>Внимание: дата проведения мероприятия изменена</strong>
+        <span>Событие перенесено с ${esc(e.movedFrom)} на новую дату. Ранее подтверждённые заявки участников действительны.</span>
+      </div>
+      <span class="tag tag--alert">Перенос</span>
+    </div>`;
+  } else if (isCancelled) {
+    noticeHtml = `<div class="notice-banner" role="status">
+      <div>
+        <strong>Мероприятие отменено организатором</strong>
+        <span>Проведение события ${formatHeroDate(e)} не состоится. Следите за обновлениями в цифровой афише ИНТЦ «Сириус».</span>
+      </div>
+      <span class="tag tag--alert">Отменено</span>
+    </div>`;
+  }
+
+  // Конфигурация главной CTA-кнопки в сайдбаре
+  let ctaHtml = '';
+  if (e.st === 'open' && !isCancelled && !isDone) {
+    ctaHtml = `
+      <button class="btn btn--fill cta-main" type="button" onclick="openSiriusOnline(false)">
+        Зарегистрироваться в Сириус Онлайн →
+      </button>
+      <p class="cta-note">Переход на официальную страницу регистрации события в цифровой системе «Сириус Онлайн».</p>
+    `;
+  } else if (e.st === 'soon' && !isCancelled && !isDone) {
+    ctaHtml = `
+      <button class="btn cta-main" type="button" onclick="showToast('Уведомление включено: мы сообщим об открытии регистрации на «${esc(e.b)}»')">
+        Напомнить о старте регистрации
+      </button>
+      <p class="cta-note">Приём заявок ещё не открыт. Ориентир запуска: ${esc(e.deadline)}.</p>
+    `;
+  } else {
+    const reason = isCancelled
+      ? 'Регистрация недоступна, так как мероприятие отменено.'
+      : isDone
+        ? 'Мероприятие уже состоялось. Приём заявок закрыт.'
+        : 'Приём заявок и конкурсный отбор на это мероприятие завершены.';
+    ctaHtml = `
+      <button class="btn cta-main" type="button" disabled>
+        Регистрация закрыта
+      </button>
+      <p class="cta-note">${reason}</p>
+    `;
+  }
+
+  // Подбор 3 похожих/ближайших событий для нижнего блока
+  const related = EVENTS
+    .filter(item => item.id !== e.id)
+    .sort((a, b) => (a.d === e.d ? -1 : 1))
+    .slice(0, 3);
+
+  document.getElementById('eventRoot').innerHTML = `
+    <!-- ПЛАКАТНЫЙ HERO-БЛОК -->
+    <section class="event-hero" aria-labelledby="heroTitle"
+      style="--bg:${BG[e.d]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--st:${stColor};--rule:${ruleColor};">
+      <div class="event-hero__content">
+        <div>
+          <div class="hero-tags">
+            <span class="tag tag--dir">${esc(DIR_LABEL[e.d])}</span>
+            <span class="tag">${esc(e.type)}</span>
+            <span class="tag">${esc(FMT_LABEL[e.fmt])}</span>
+            ${e.flag ? `<span class="tag tag--alert">${esc(e.flag)}</span>` : ''}
+            ${isDone ? `<span class="tag tag--done">Завершено</span>` : ''}
+          </div>
+          <h1 class="hero-title" id="heroTitle" style="margin-top:20px;">
+            <b>${esc(e.b)}</b>
+            <span>${esc(e.l)}</span>
+          </h1>
+          <p class="hero-lead" style="margin-top:20px;">${esc(e.shortDesc)}</p>
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hero-date-block">
+            <div class="hero-date">${formatHeroDate(e)}</div>
+            <div class="hero-time">
+              ${esc(e.time)}
+              <small>${esc(e.place)}</small>
+            </div>
+          </div>
+          <div class="hero-status-pill">
+            <i></i>
+            <span>${esc(e.status)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="event-hero__media">
+        ${mediaHtml}
+      </div>
+    </section>
+
+    ${noticeHtml}
+
+    <!-- ДВУХКОЛОНОЧНЫЙ МАКЕТ: ОСНОВНАЯ ИНФОРМАЦИЯ + ЛИПКИЙ ПАСПОРТ РЕГИСТРАЦИИ -->
+    <div class="event-layout">
+      <div>
+        <!-- 1. О СОБЫТИИ -->
+        <section class="sec" aria-labelledby="secAbout">
+          <div class="sec__head">
+            <h2 class="sec__title" id="secAbout">О событии <span>/ контекст</span></h2>
+            <span class="sec__sub">Тематика: ${esc(e.topic)}</span>
+          </div>
+          <div class="prose">
+            ${e.fullDesc.map(p => `<p>${esc(p)}</p>`).join('')}
+          </div>
+        </section>
+
+        <!-- 2. ДЛЯ КОГО И УСЛОВИЯ УЧАСТИЯ -->
+        <section class="sec" aria-labelledby="secCond">
+          <div class="sec__head">
+            <h2 class="sec__title" id="secCond">Для кого <span>и условия участия</span></h2>
+            <span class="sec__sub">Критерии допуска</span>
+          </div>
+          <dl class="cond-grid">
+            <div class="cond-cell cond-cell--tint">
+              <dt>Целевая аудитория</dt>
+              <dd>${esc(e.aud)}</dd>
+              <small>Профильные участники мероприятия</small>
+            </div>
+            <div class="cond-cell">
+              <dt>Условия допуска</dt>
+              <dd>${esc(e.access)}</dd>
+              <small>${e.access === 'Для всех' ? 'Свободная регистрация без предварительного отбора' : 'Требуется подтверждение статуса или заявка'}</small>
+            </div>
+            <div class="cond-cell">
+              <dt>Формат проведения</dt>
+              <dd>${esc(FMT_LABEL[e.fmt])}</dd>
+              <small>${esc(e.city)}</small>
+            </div>
+            <div class="cond-cell cond-cell--tint">
+              <dt>Стоимость участия</dt>
+              <dd>${esc(e.priceText)}</dd>
+              <small>Оформление билета или заявки в «Сириус Онлайн»</small>
+            </div>
+          </dl>
+        </section>
+
+        <!-- 3. ПРОГРАММА МЕРОПРИЯТИЯ -->
+        <section class="sec" aria-labelledby="secProg">
+          <div class="sec__head">
+            <h2 class="sec__title" id="secProg">Программа <span>мероприятия</span></h2>
+            <span class="sec__sub">Время московское (МСК)</span>
+          </div>
+          <div class="prog-list">
+            ${e.program.map((item, idx) => `
+              <div class="prog-row">
+                <div class="prog-time">${esc(item.time)}</div>
+                <div class="prog-idx">0${idx + 1}</div>
+                <div class="prog-body">
+                  <strong>${esc(item.title)}</strong>
+                  <p>${esc(item.desc)}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- 4. ПЛОЩАДКА И ЛОГИСТИКА -->
+        <section class="sec" aria-labelledby="secVenue">
+          <div class="sec__head">
+            <h2 class="sec__title" id="secVenue">Площадка <span>и логистика</span></h2>
+            <span class="sec__sub">${esc(e.city)}</span>
+          </div>
+          <div class="venue-box">
+            <div class="venue-info">
+              <div>
+                <h3>${esc(e.place)}</h3>
+                <p>${esc(e.address)}</p>
+              </div>
+              <p>${e.fmt === 'on'
+                ? 'Подключение осуществляется дистанционно. Персональная ссылка на трансляцию направляется зарегистрированным участникам за 2 часа до начала.'
+                : 'Для прохода на площадку ИНТЦ «Сириус» необходим документ, удостоверяющий личность, и электронный пропуск из личного кабинета «Сириус Онлайн».'}</p>
+            </div>
+            <div class="venue-map">
+              <svg viewBox="0 0 320 200" fill="none" stroke="#423D93" stroke-width="1.5" aria-hidden="true">
+                <path d="M0 40H320M0 100H320M0 160H320M60 0V200M160 0V200M260 0V200" stroke-opacity=".28"/>
+                <path d="M30 170L130 95L210 120L295 30" stroke-width="3"/>
+                <circle cx="160" cy="100" r="36" stroke-dasharray="4 4"/>
+              </svg>
+              <span class="venue-pin">● ${esc(e.city)}</span>
+              <button class="util-btn" type="button" style="position:relative;z-index:1;background:#fff;"
+                onclick="showToast('Координаты площадки скопированы для навигатора')">
+                ${e.fmt === 'on' ? 'Проверить доступ к трансляции' : 'Схема прохода на карту →'}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. ОРГАНИЗАТОР И ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ -->
+        <section class="sec" aria-labelledby="secOrg">
+          <div class="sec__head">
+            <h2 class="sec__title" id="secOrg">Организатор <span>и контакты</span></h2>
+            <span class="sec__sub">Справочная информация</span>
+          </div>
+          <dl class="org-grid">
+            <div class="org-card">
+              <dt>Организатор события</dt>
+              <dd>${esc(e.organizer)}</dd>
+            </div>
+            <div class="org-card">
+              <dt>Координация участников</dt>
+              <dd>${esc(e.contact)}</dd>
+            </div>
+          </dl>
+          <p style="margin:16px 0 0;font-size:13px;color:var(--muted);font-weight:300;">
+            Примечание: тематика основана на публикациях ИНТЦ «Сириус»; даты, места, программы и статусы представлены в рамках демонстрационного набора кейса 03.
+          </p>
+        </section>
+      </div>
+
+      <!-- ПРАВЫЙ STICKY САЙДБАР: ПАСПОРТ УЧАСТИЯ -->
+      <aside class="sidebar" aria-label="Регистрация и паспорт события"
+        style="--st:${stColor};">
+        <div class="sidebar__head">
+          <span class="sidebar__head-title">Паспорт участия</span>
+          <span class="sidebar__id">СОБЫТИЕ № ${esc(e.num)} / 12</span>
+        </div>
+        <div class="sidebar__body">
+          <div class="reg-status">
+            <i></i>
+            <div>
+              <strong>${esc(e.regState)}</strong>
+              <span>${esc(e.deadline)}</span>
+            </div>
+          </div>
+
+          <dl class="passport-list">
+            <div class="passport-row">
+              <dt>Дата</dt>
+              <dd>${formatHeroDate(e)}</dd>
+            </div>
+            <div class="passport-row">
+              <dt>Время</dt>
+              <dd>${esc(e.time)}</dd>
+            </div>
+            <div class="passport-row">
+              <dt>Формат</dt>
+              <dd>${esc(FMT_LABEL[e.fmt])}</dd>
+            </div>
+            <div class="passport-row">
+              <dt>Площадка</dt>
+              <dd>${esc(e.place)}</dd>
+            </div>
+            <div class="passport-row">
+              <dt>Аудитория</dt>
+              <dd>${esc(e.access)}</dd>
+            </div>
+            <div class="passport-row">
+              <dt>Стоимость</dt>
+              <dd>${esc(e.priceText)}</dd>
+            </div>
+          </dl>
+
+          <div class="cta-stack">
+            ${ctaHtml}
+          </div>
+
+          <div class="utility-actions">
+            <button class="util-btn" type="button" onclick="downloadICS()">
+              + В календарь (.ics)
+            </button>
+            <button class="util-btn" type="button" onclick="copyShareLink()">
+              Поделиться ссылкой
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- НИЖНИЙ БЛОК: ДРУГИЕ СОБЫТИЯ В АФИШЕ (В ЕДИНОМ СТИЛЕ .CARD ИЗ INDEX.HTML) -->
+    <section class="related-sec" aria-labelledby="relatedTitle">
+      <div class="related-head">
+        <h2 class="related-title" id="relatedTitle"><b>Другие события</b> <span>в афише</span></h2>
+        <a class="back-link" href="index.html">Весь каталог событий (12) →</a>
+      </div>
+      <div class="grid">
+        ${related.map(rel => renderRelatedCard(rel)).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderRelatedCard(e) {
+  const [d1, d2] = cardDateLines(e);
+  const stColor = getStatusColorVar(e);
+  const ruleColor = e.d === 'tech' ? 'rgba(255,255,255,.35)' : 'rgba(66,61,147,.3)';
+  const media = e.photoTheme
+    ? `<div class="ph"><img src="${makePosterPhotoDataUrl(e.photoTheme)}" alt=""><i class="bar-h"></i><i class="bar-v"></i></div>`
+    : `<div class="ico"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="--acc:${ACC[e.d]}">${IC[e.icon]}</svg></div>`;
+
+  return `
+    <a href="#${esc(e.id)}" class="card"
+      onclick="event.preventDefault(); renderEvent('${esc(e.id)}'); window.scrollTo({top:0,behavior:'smooth'});"
+      style="--bg:${BG[e.d]};--fg:${FG[e.d]};--bar:${BAR[e.d]};--st:${stColor};--rule:${ruleColor};">
+      <div class="card__media">
+        ${media}
+        ${e.flag ? `<span class="flag">${esc(e.flag)}</span>` : ''}
+      </div>
+      <div class="card__body">
+        <div class="card__title">
+          <b>${esc(e.b)}</b>
+          <span>${esc(e.l)}</span>
+        </div>
+        <div class="card__meta">
+          <dl class="pairs">
+            <div><dt>${esc(e.type)}</dt><dd>${esc(FMT_LABEL[e.fmt])}, ${esc(e.place)}</dd></div>
+            <div><dt>Участие</dt><dd>${esc(e.access)}, ${e.pay === 'free' ? 'бесплатно' : 'платно'}</dd></div>
+          </dl>
+          <div class="date"><span>${d1}</span><span>${d2}</span></div>
+        </div>
+        <div class="status">
+          <i></i>
+          <em>${esc(e.status)}</em>
+          <span class="go" aria-hidden="true">→</span>
+        </div>
+      </div>
+    </a>
+  `;
+}
+
+/* ==========================================================================
+   ИНТЕРАКТИВНЫЕ ДЕЙСТВИЯ: СИРИУС ОНЛАЙН (.MODAL), .ICS КАЛЕНДАРЬ, ШЕРИНГ
+   ========================================================================== */
+function openSiriusOnline(isPortalGeneral) {
+  const e = currentEvent;
+  const demoUrl = isPortalGeneral
+    ? 'https://online.sochisirius.ru/events'
+    : `https://online.sochisirius.ru/events/${e.id}?utm_source=afisha_intc&event=${e.num}`;
+
+  document.getElementById('modalBody').innerHTML = `
+    <p style="margin:0;font-size:15px;line-height:1.5;">
+      ${isPortalGeneral
+        ? 'Вы переходите в единую цифровую платформу регистрации и личный кабинет участника <strong>«Сириус Онлайн»</strong>.'
+        : `Вы выбрали событие <strong>«${esc(e.b)} — ${esc(e.l)}»</strong> (${formatHeroDate(e)}, ${esc(e.place)}).`}
+    </p>
+    <p style="margin:0;font-size:13px;color:var(--muted);font-weight:300;">
+      Согласно архитектуре афиши ИНТЦ «Сириус», форма подачи заявки не дублируется на странице события — пользователь бесшовно переходит на целевую карточку в «Сириус Онлайн»:
+    </p>
+    <div class="modal__url">${esc(demoUrl)}</div>
+    <div class="modal__actions">
+      <button class="btn" type="button" id="cancelModalBtn">Вернуться к описанию</button>
+      <button class="btn btn--fill" type="button" id="confirmDemoJump">Демо-переход в Сириус Онлайн →</button>
+    </div>
+  `;
+
+  document.getElementById('regModal').classList.add('open');
+  document.getElementById('cancelModalBtn').onclick = closeModal;
+  document.getElementById('confirmDemoJump').onclick = () => {
+    closeModal();
+    showToast(`Демонстрационный переход выполнен: ${e.b}`);
+  };
+}
+
+function closeModal() {
+  document.getElementById('regModal').classList.remove('open');
+}
+document.getElementById('closeModal').onclick = closeModal;
+document.getElementById('regModal').addEventListener('click', ev => {
+  if (ev.target.id === 'regModal') closeModal();
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') closeModal();
+});
+
+/* Генерация и скачивание реального .ics файла для календаря */
+function downloadICS() {
+  const e = currentEvent;
+  const startClean = e.start.replace(/-/g, '') + 'T100000';
+  const endClean = (e.end || e.start).replace(/-/g, '') + 'T180000';
+  const icsContent = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//INTC Sirius//Digital Afisha//RU',
+    'BEGIN:VEVENT',
+    `UID:${e.id}@afisha.sirius-intc.ru`,
+    `DTSTAMP:20261128T090000Z`,
+    `DTSTART:${startClean}`,
+    `DTEND:${endClean}`,
+    `SUMMARY:${e.b} — ${e.l}`,
+    `LOCATION:${e.address}`,
+    `DESCRIPTION:${e.shortDesc} (${e.status})`,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `sirius-${e.id}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(link.href);
+  showToast(`Файл календаря sirius-${e.id}.ics скачан`);
+}
+
+/* Копирование ссылки с фолбэком для iFrame */
+function copyShareLink() {
+  const shareUrl = location.href;
+  const ta = document.createElement('textarea');
+  ta.value = shareUrl;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('Ссылка на страницу события скопирована в буфер обмена');
+  } catch (err) {
+    showToast('Ссылка готова: #' + currentEvent.id);
+  }
+  document.body.removeChild(ta);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+/* ==========================================================================
+   ИНИЦИАЛИЗАЦИЯ ДЕМО-ПАНЕЛИ И ПОИСКА
+   ========================================================================== */
+function initControls() {
+  const switcher = document.getElementById('eventSwitcher');
+  const pills = document.getElementById('quickPills');
+  const datalist = document.getElementById('eventsDatalist');
+
+  switcher.innerHTML = EVENTS.map(e =>
+    `<option value="${e.id}">${e.num} / ${e.b} — ${e.l} [${e.eventState} · ${e.regState}]</option>`
+  ).join('');
+
+  pills.innerHTML = EVENTS.map(e => {
+    const dot = getStatusColorVar(e);
+    return `<button type="button" class="demo-pill" data-id="${e.id}" title="${esc(e.b)} (${esc(e.status)})">
+      <i style="background:${dot}"></i>${e.num} ${esc(e.b)}
+    </button>`;
+  }).join('');
+
+  datalist.innerHTML = EVENTS.map(e =>
+    `<option value="${esc(e.b)}">${esc(e.l)} (${esc(e.status)})</option>`
+  ).join('');
+
+  switcher.addEventListener('change', ev => renderEvent(ev.target.value));
+  pills.addEventListener('click', ev => {
+    const btn = ev.target.closest('.demo-pill');
+    if (btn) renderEvent(btn.dataset.id);
+  });
+
+  document.getElementById('prevEvent').onclick = () => {
+    const idx = EVENTS.findIndex(item => item.id === currentEvent.id);
+    const nextIdx = (idx - 1 + EVENTS.length) % EVENTS.length;
+    renderEvent(EVENTS[nextIdx].id);
+  };
+  document.getElementById('nextEvent').onclick = () => {
+    const idx = EVENTS.findIndex(item => item.id === currentEvent.id);
+    const nextIdx = (idx + 1) % EVENTS.length;
+    renderEvent(EVENTS[nextIdx].id);
+  };
+
+  document.getElementById('quickSearch').addEventListener('change', ev => {
+    const val = ev.target.value.trim().toLowerCase();
+    const found = EVENTS.find(item => item.b.toLowerCase().includes(val) || item.l.toLowerCase().includes(val));
+    if (found) {
+      renderEvent(found.id);
+      ev.target.value = '';
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    const hashId = location.hash.replace('#', '');
+    if (hashId && EVENTS.some(item => item.id === hashId)) {
+      renderEvent(hashId);
+    }
+  });
+
+  const initialId = location.hash.replace('#', '');
+  renderEvent(EVENTS.some(item => item.id === initialId) ? initialId : 'innov');
+}
+
+initControls();
+</script>
+</body>
+</html>
