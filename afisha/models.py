@@ -56,40 +56,40 @@ class Event(models.Model):
 
     # === Основные поля ===
     event_id = models.CharField(max_length=10, primary_key=True, db_column="id")
-    title = models.CharField(max_length=255, verbose_name="Название")
+    title = models.CharField(max_length=255, default="", verbose_name="Название")
     direction = models.CharField(
-        max_length=100, choices=Direction.choices, verbose_name="Направление"
+        max_length=100, default="", choices=Direction.choices, verbose_name="Направление"
     )
     event_type = models.CharField(
-        max_length=50, choices=EventType.choices, verbose_name="Тип события"
+        max_length=50, default="", choices=EventType.choices, verbose_name="Тип события"
     )
     format = models.CharField(
-        max_length=20, choices=Format.choices, verbose_name="Формат"
+        max_length=20, default="", choices=Format.choices, verbose_name="Формат"
     )
 
     # === Даты и время ===
-    start_at_msk = models.DateTimeField(verbose_name="Начало (МСК)")
-    end_at_msk = models.DateTimeField(verbose_name="Окончание (МСК)")
+    start_at_msk = models.DateTimeField(null=True, blank=True, verbose_name="Начало (МСК)")
+    end_at_msk = models.DateTimeField(null=True, blank=True, verbose_name="Окончание (МСК)")
 
     # === Место ===
-    city = models.CharField(max_length=100, verbose_name="Город")
-    venue = models.CharField(max_length=255, db_column="venue_demo", verbose_name="Площадка")
+    city = models.CharField(max_length=100, default="", verbose_name="Город")
+    venue = models.CharField(max_length=255, db_column="venue_demo", default="", verbose_name="Площадка")
 
     # === Участие ===
-    audience = models.TextField(verbose_name="Целевая аудитория")
+    audience = models.TextField(default="", verbose_name="Целевая аудитория")
     access = models.CharField(
-        max_length=30, choices=Access.choices, verbose_name="Доступ"
+        max_length=30, default="", choices=Access.choices, verbose_name="Доступ"
     )
     price_type = models.CharField(
-        max_length=20, choices=PriceType.choices, verbose_name="Тип оплаты"
+        max_length=20, default="", choices=PriceType.choices, verbose_name="Тип оплаты"
     )
 
     # === Статусы ===
     event_status = models.CharField(
-        max_length=20, choices=EventStatus.choices, verbose_name="Статус события"
+        max_length=20, default="", choices=EventStatus.choices, verbose_name="Статус события"
     )
     registration_status = models.CharField(
-        max_length=20, choices=RegistrationStatus.choices, verbose_name="Статус регистрации"
+        max_length=20, default="", choices=RegistrationStatus.choices, verbose_name="Статус регистрации"
     )
     registration_deadline = models.DateField(
         null=True, blank=True, verbose_name="Дедлайн регистрации"

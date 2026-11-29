@@ -7,6 +7,78 @@
         <Execute>
           <option name="pattern" value="cd *" />
         </Execute>
+        <Execute>
+          <option name="pattern" value="mkdir -p /home/danil/Merkurev_ds/Market-plus-project/afisha/templates/afisha /home/danil/Merkurev_ds/Market-plus-project/event/templates/event" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py check 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py makemigrations event 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py migrate 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="echo *" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="mkdir -p /home/danil/Merkurev_ds/Market-plus-project/afisha/management/commands" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py load_events 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="head *" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 -c &quot;&#10;from afisha.models import Event&#10;for e in Event.objects.all():&#10;    print(f'{e.event_id}: {e.title}')&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 -c &quot;&#10;import django&#10;django.setup()&#10;from afisha.models import Event&#10;for e in Event.objects.all():&#10;    print(f'{e.event_id}: {repr(e.title)[:60]}')&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 -c &quot;&#10;import csv&#10;with open('Дополнительные данные/Сириус_демо_события.csv', 'r', encoding='utf-8-sig') as f:&#10;    reader = csv.DictReader(f)&#10;    for i, row in enumerate(reader):&#10;        if i &lt; 3:&#10;            print(f'Row {i}: keys={list(row.keys())[:5]}')&#10;            print(f'  id={repr(row.get(\&quot;id\&quot;))}')&#10;            print(f'  title={repr(row.get(\&quot;title\&quot;))}')&#10;            print(f'  title_key={repr(list(row.keys())[1])}')&#10;            print()&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;&#10;from afisha.models import Event&#10;for e in Event.objects.filter(event_id__in=['2','3','4']):&#10;    print(f'event_id={e.event_id!r}, title={e.title!r}, direction={e.direction!r}')&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;&#10;from afisha.models import Event&#10;# Clear all and check&#10;Event.objects.all().delete()&#10;print('Cleared all events')&#10;&#10;# Try manual creation&#10;e = Event.objects.create(&#10;    event_id='2',&#10;    title='Хакатон Старт',&#10;    direction='Образование и ИИ',&#10;)&#10;print(f'Created: event_id={e.event_id}, title={e.title}')&#10;&#10;# Now test update_or_create&#10;obj, created = Event.objects.update_or_create(&#10;    event_id='3',&#10;    defaults={'title': 'Технологии будущего'}&#10;)&#10;print(f'update_or_create: created={created}, title={obj.title}')&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py makemigrations afisha 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;&#10;import csv&#10;with open('Дополнительные данные/Сириус_демо_события.csv', 'r', encoding='utf-8-sig') as f:&#10;    reader = csv.DictReader(f)&#10;    for i, row in enumerate(reader):&#10;        if i &lt; 3:&#10;            print(f'Row {i}: id={row.get(\&quot;id\&quot;)!r}, title={row.get(\&quot;title\&quot;)!r}')&#10;            print(f'  direction={row.get(\&quot;direction\&quot;)!r}')&#10;            print(f'  all keys: {list(row.keys())}')&#10;            print()&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;&#10;from afisha.models import Event&#10;for e in Event.objects.all():&#10;    print(f'{e.event_id}: {e.title} | {e.start_at_msk} | {e.event_status}')&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;&#10;from afisha.models import Event&#10;# Delete the bad event&#10;bad = Event.objects.filter(event_id='0')&#10;print(f'Deleting {bad.count()} bad event(s)')&#10;bad.delete()&#10;&#10;# Verify count&#10;print(f'Total events: {Event.objects.count()}')&#10;for e in Event.objects.order_by('start_at_msk'):&#10;    print(f'  {e.event_id}: {e.title[:50]}')&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;&#10;from django.test import Client&#10;c = Client()&#10;r = c.get('/afisha/')&#10;print(f'Status: {r.status_code}')&#10;print(f'Content length: {len(r.content)}')&#10;print(f'First 200 chars: {r.content[:200].decode()}')&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;&#10;from django.test import Client&#10;c = Client()&#10;&#10;# Test index&#10;r = c.get('/afisha/')&#10;print(f'Index: status={r.status_code}, length={len(r.content)}')&#10;&#10;# Test event detail&#10;r = c.get('/afisha/event/1/')&#10;print(f'Event 1: status={r.status_code}, length={len(r.content)}')&#10;print(f'Contains title: {b\&quot;Сириус Инновации\&quot; in r.content}')&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="mkdir -p /home/danil/Merkurev_ds/Market-plus-project/afisha/templatetags" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;from django.template import engines; print(engines['django'].engine.app_dirs)&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;&#10;from django.template import engines&#10;engine = engines['django']&#10;for app_name in engine.app_configs:&#10;    print(f'App: {app_name}')&#10;    try:&#10;        import importlib&#10;        app = importlib.import_module(app_name + '.apps')&#10;        print(f'  Config: {app}')&#10;    except:&#10;        pass&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 manage.py shell -c &quot;&#10;from django.template.backends.django import get_installed_libraries&#10;from django.apps import apps&#10;for app_config in apps.get_app_configs():&#10;    print(f'{app_config.name}: templatetags={app_config.path}/templatetags')&#10;    import os&#10;    tt_dir = os.path.join(app_config.path, 'templatetags')&#10;    if os.path.exists(tt_dir):&#10;        print(f'  EXISTS: {os.listdir(tt_dir)}')&#10;    else:&#10;        print(f'  MISSING')&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="python3 -c &quot;&#10;import sys&#10;# Remove cached modules&#10;mods_to_remove = [k for k in sys.modules if 'afisha' in k or 'backend' in k]&#10;for mod in mods_to_remove:&#10;    del sys.modules[mod]&#10;&#10;import django&#10;import os&#10;os.environ['DJANGO_SETTINGS_MODULE'] = 'backend.settings'&#10;django.setup()&#10;&#10;from django.template import engines&#10;engine = engines['django']&#10;libs = engine.engine.template_libraries&#10;print('Available libraries:', list(libs.keys()))&#10;print('afisha_tags in libs:', 'afisha_tags' in libs)&#10;&quot; 2&gt;&amp;1" />
+        </Execute>
       </list>
     </option>
   </component>
