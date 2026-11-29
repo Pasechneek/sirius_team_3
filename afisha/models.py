@@ -115,6 +115,12 @@ class Event(models.Model):
     # === Флаги ===
     is_demo = models.BooleanField(default=False, verbose_name="Демо-данные")
 
+    # === Изображение ===
+    image = models.CharField(
+        max_length=100, default="", verbose_name="Изображение",
+        help_text="Имя файла из frontend/img/ (например: p5.jpg)"
+    )
+
     class Meta:
         db_table = "afisha_event"
         verbose_name = "Мероприятие"
